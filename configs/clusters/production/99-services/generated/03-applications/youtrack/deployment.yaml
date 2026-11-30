@@ -35,6 +35,10 @@
                      {
                         "name": "TZ",
                         "value": "Australia/Sydney"
+                     },
+                     {
+                        "name": "JETBRAINS_YOUTRACK_UPGRADE_BACKUP_CONFIRMED",
+                        "value": "true"
                      }
                   ],
                   "image": "docker.io/jetbrains/youtrack",

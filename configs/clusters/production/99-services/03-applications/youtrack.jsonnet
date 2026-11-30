@@ -19,6 +19,7 @@ app.Base('youtrack').Deployment()
   image: images.youtrack,
   env: [
     { name: 'TZ', value: 'Australia/Sydney' },
+    { name: 'JETBRAINS_YOUTRACK_UPGRADE_BACKUP_CONFIRMED', value: 'true' },
   ],
   volumeMounts: [
     { name: 'youtrack', mountPath: '/opt/youtrack/data', subPath: 'data' },
