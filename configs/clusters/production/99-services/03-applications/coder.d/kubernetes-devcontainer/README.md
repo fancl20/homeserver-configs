@@ -26,6 +26,10 @@ dev container per workspace.
 - **Workspace Image**: empty follows the latest base image built in-cluster
   ([`images/coder-devcontainer-base/`](../../../../../../../images/coder-devcontainer-base/));
   set a tag to pin.
+- **Dev container args** (mutable): extra `docker run` flags for the dev
+  container. They extend the base `runArgs` and come before the repository's
+  own, so where Docker only honours the last occurrence of a flag, the
+  repository's wins.
 
 ## Dev containers
 

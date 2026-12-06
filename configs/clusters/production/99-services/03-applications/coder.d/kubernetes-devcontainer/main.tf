@@ -90,6 +90,16 @@ data "coder_parameter" "workspace_image" {
   order        = 5
 }
 
+data "coder_parameter" "devcontainer_run_args" {
+  default      = jsonencode([])
+  description  = "Extra `docker run` flags for the dev container, added after the shared base and before the repository's own runArgs."
+  display_name = "Dev container args"
+  mutable      = true
+  name         = "devcontainer_run_args"
+  order        = 6
+  type         = "list(string)"
+}
+
 # Latest built tag of the base image, resolved from the Flux ImagePolicy so
 # workspaces track the current Debian base snapshot without template edits.
 data "kubernetes_resource" "workspace_image" {
@@ -445,7 +455,9 @@ module "git-clone" {
     srcdir="$(dirname "$src")"
     mkdir -p "$(dirname "$out")"
 
-    jq --arg srcdir "$srcdir" --argjson base '${jsonencode({
+    # The extra run args are a JSON list; base64 keeps quotes in them out of
+    # the shell-quoted jq arguments.
+    jq --arg srcdir "$srcdir" --argjson extra "$(printf '%s' '${base64encode(data.coder_parameter.devcontainer_run_args.value)}' | base64 -d)" --argjson base '${jsonencode({
   features = {
     "ghcr.io/devcontainers/features/common-utils:2" = {
       installZsh      = false
@@ -474,7 +486,7 @@ module "git-clone" {
       .[0] as $repo |
       ($base + {remoteEnv: (env | with_entries(select(.key | test("^ANTHROPIC_|^CLAUDE_CODE_|^API_TIMEOUT_MS|^GIT_(AUTHOR|COMMITTER)_")) | .value = "$${localEnv:\(.key)}"))}) as $base |
       ($base * $repo)
-      | .runArgs = ($base.runArgs + ($repo.runArgs // []))
+      | .runArgs = ($base.runArgs + $extra + ($repo.runArgs // []))
       | .mounts = ($base.mounts + ($repo.mounts // []))
       | if .build then
           .build |= ((if .dockerfile then .dockerfile |= toAbs($srcdir) else . end)
