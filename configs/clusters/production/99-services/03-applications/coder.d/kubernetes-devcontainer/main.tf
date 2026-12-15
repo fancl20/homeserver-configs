@@ -256,6 +256,10 @@ resource "kubernetes_deployment_v1" "main" {
             value = "131072"
           }
           env {
+            name  = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
+            value = "500000"
+          }
+          env {
             name  = "CLAUDE_CODE_AUTO_MODE_SERVER"
             value = "0"
           }
